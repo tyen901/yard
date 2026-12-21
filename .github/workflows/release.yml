@@ -34,22 +34,24 @@ jobs:
     - name: Version
       id: meta
       run: echo "version=$(hemtt value project.version)" >> "$GITHUB_OUTPUT"
-    - name: Build (HEMTT)
-      run: hemtt release --no-archive
-    - name: Rename build folder
-      run: mv .hemttout/release .hemttout/@yard
+    - name: Compress terrains and build signed PBOs
+      run: python3 tools/build_terrains.py release
+    - uses: dtolnay/rust-toolchain@stable
+    - name: Verify packed terrain data against original files
+      run: cargo test --manifest-path rust/Cargo.toml --release -p acre2_signal --lib packed_release -- --ignored
     - name: Upload Artifact
       uses: actions/upload-artifact@v7
       with:
         name: addons
-        path: .hemttout/@yard
+        path: .hemttout/packed/.hemttout/release
         retention-days: 1
         include-hidden-files: true # Because .hemttout is a hidden directory
     - name: Upload Terrains Artifact
       uses: actions/upload-artifact@v7
       with:
         name: terrains # moved out of the release by .hemtt/hooks/post_release/00_split_terrains.rhai
-        path: .hemttout/terrains
+        path: .hemttout/packed/.hemttout/terrains
+        if-no-files-found: error
         retention-days: 1
         include-hidden-files: true
 

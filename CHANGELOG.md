@@ -9,6 +9,7 @@ All notable changes to YARD are documented in this file. The format is based on 
 ### Changed
 
 - The Creator DLC terrain data (Global Mobilization, S.O.G. Prairie Fire, Western Sahara, CSLA Iron Curtain, Spearhead 1944) is now a separate download per DLC, `@yard_terrain_<dlc>`: YARD's download is about 72 MB instead of 337 MB. Load the matching one to have terrain in signal calculations on those maps.
+- Terrain downloads use lossless compression. Use the matching YARD extension to load them. Existing uncompressed `.fakewrp` files still work.
 
 ### Fixed
 

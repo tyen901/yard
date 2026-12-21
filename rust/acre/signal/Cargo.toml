@@ -8,6 +8,8 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+crc32fast = "1"
+lzma-rust2 = { version = "0.27", default-features = false, features = ["std"] }
 thiserror = { workspace = true }
 tracing = { workspace = true }
 

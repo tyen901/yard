@@ -4,6 +4,8 @@
 //!
 //! <https://community.bistudio.com/wiki/Wrp_File_Format_-_OPRWv17_to_24>
 
+use std::io::Read;
+
 use thiserror::Error;
 
 use crate::compress::{self, DecompressError};
@@ -14,6 +16,8 @@ pub enum WrpError {
     Truncated,
     #[error("unknown terrain file type {0:?}")]
     UnknownType([u8; 4]),
+    #[error("invalid compressed YFW1 terrain")]
+    InvalidPackedTerrain,
     #[error(transparent)]
     Decompress(#[from] DecompressError),
 }
@@ -150,10 +154,42 @@ fn floats(bytes: &[u8]) -> Vec<f32> {
         .collect()
 }
 
+/// Inverse of tools/build_terrains.py. Decode exactly one bounded LZMA2 stream,
+/// preserving even the original terrain header, peaks and trailing bytes.
+fn unpack_terrain(payload: &[u8]) -> Result<Vec<u8>, WrpError> {
+    let mut header = Reader {
+        data: payload,
+        pos: 0,
+    };
+    let size = header.u32()? as usize;
+    let checksum = header.u32()?;
+    if !(24..=128 * 1024 * 1024).contains(&size) {
+        return Err(WrpError::InvalidPackedTerrain);
+    }
+    let mut decoder = lzma_rust2::Lzma2Reader::new(header.rest(), 8 * 1024 * 1024, None);
+    let mut bytes = vec![0; size];
+    if decoder.read_exact(&mut bytes).is_err()
+        || !matches!(decoder.read(&mut [0]), Ok(0))
+        || !decoder.into_inner().is_empty()
+        || crc32fast::hash(&bytes) != checksum
+        || !matches!(&bytes[..4], b"ACRE" | b"8WVR")
+    {
+        return Err(WrpError::InvalidPackedTerrain);
+    }
+    Ok(bytes)
+}
+
 impl Landscape {
     /// Parses a terrain file. A file whose header is readable but not its elevations still
     /// loads, flat, with [`LoadResult::Recovered`] (as the C++ did).
     pub fn parse(data: &[u8]) -> Result<Self, WrpError> {
+        let unpacked;
+        let data = if let Some(payload) = data.strip_prefix(b"YFW1") {
+            unpacked = unpack_terrain(payload)?;
+            &unpacked[..]
+        } else {
+            data
+        };
         let mut r = Reader { data, pos: 0 };
         let filetype: [u8; 4] = r.bytes(4)?.try_into().expect("4");
 
@@ -294,6 +330,62 @@ mod tests {
             peaks: vec![[100.0, 50.0, 200.0], [10.0, 7.0, 20.0]],
             result: LoadResult::Success,
         }
+    }
+
+    #[test]
+    fn packed_terrain() {
+        // Python preset 6, 1x1 8WVR, elevation 42 m.
+        let mut bytes = [
+            89, 70, 87, 49, 28, 0, 0, 0, 185, 148, 216, 249, 224, 0, 27, 0, 19, 93, 0, 28, 21, 198,
+            197, 51, 43, 61, 12, 42, 244, 121, 35, 11, 13, 165, 70, 249, 60, 0, 0,
+        ];
+        assert_eq!(Landscape::parse(&bytes).unwrap().elevations, [42.0]);
+        assert!(Landscape::parse(&bytes[..bytes.len() - 1]).is_err());
+        bytes[8] ^= 1;
+        assert!(Landscape::parse(&bytes).is_err());
+        bytes[4..8].fill(255);
+        assert!(Landscape::parse(&bytes).is_err());
+    }
+
+    #[test]
+    #[ignore = "requires python tools/build_terrains.py release"]
+    fn packed_release() {
+        use std::{fs, path::Path};
+
+        fn check(dir: &Path, root: &Path, index: &crate::pbo::Index) -> usize {
+            let mut count = 0;
+            for entry in fs::read_dir(dir).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    count += check(&path, root, index);
+                } else if path.extension().is_some_and(|ext| ext == "fakewrp") {
+                    let relative = path.strip_prefix(root).unwrap().display();
+                    let packed = index.read(&format!("idi/acre/addons/{relative}")).unwrap();
+                    let decoded = unpack_terrain(packed.strip_prefix(b"YFW1").unwrap()).unwrap();
+                    assert!(decoded == fs::read(&path).unwrap(), "{relative}");
+                    assert_eq!(
+                        Landscape::parse(&decoded).unwrap().result,
+                        LoadResult::Success
+                    );
+                    count += 1;
+                }
+            }
+            count
+        }
+
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let mut index = crate::pbo::Index::default();
+        for entry in fs::read_dir(repo.join(".hemttout/packed/.hemttout/terrains")).unwrap() {
+            let addons = entry.unwrap().path().join("addons");
+            index.add(
+                fs::read_dir(addons)
+                    .unwrap()
+                    .map(|e| e.unwrap().path())
+                    .filter(|p| p.extension().is_some_and(|ext| ext == "pbo")),
+            );
+        }
+        let root = repo.join("optionals");
+        assert!(check(&root, &root, &index) > 0);
     }
 
     #[test]

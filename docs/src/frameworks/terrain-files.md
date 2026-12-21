@@ -8,6 +8,8 @@ Without terrain data, signal falls back to the *Arcade* model (no terrain).
 
 ## Making a fakewrp
 
+The standard uncompressed files still work. YARD's [release build](../development/releasing.md#creator-dlc-terrain-mods) wraps each complete `ACRE` or `8WVR` file in `YFW1`: four magic bytes, the original byte count and CRC32 as little-endian 32-bit integers, then one raw LZMA2 stream with an 8 MiB dictionary. The extension accepts up to 128 MiB of decoded data per file. No heights are rounded or resampled.
+
 The `fakewrp` tool (built with the extension, see [Building the Extension](../development/building-extensions.md)) makes one either from a WRP it can read, or from heights dumped in game.
 
 ### From a WRP

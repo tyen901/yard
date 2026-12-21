@@ -42,6 +42,15 @@ The first time, HEMTT asks to create the Workshop item and writes its ID to `met
 
 ### Creator DLC terrain mods
 
+To reproduce the signed terrain downloads locally, use Python 3.11+ and HEMTT:
+
+```sh
+python3 tools/build_terrains.py release
+cargo test --manifest-path rust/Cargo.toml --release -p acre2_signal --lib packed_release -- --ignored
+```
+
+The script rebuilds `.hemttout/packed` from source, compressing each `.fakewrp` before HEMTT packs and signs it. The base mod and terrain mods are in `.hemttout/packed/.hemttout/release` and `.hemttout/packed/.hemttout/terrains`, respectively. The test reads the signed PBOs and compares every decoded file byte for byte with its source. Plain `hemtt build` and `hemtt release` still use uncompressed sources.
+
 The terrain data for Creator DLC terrains (`optionals/terrain_*`) is built as separate mods, `@yard_terrain_<dlc>`. The [`post_release` hook](https://github.com/BrettMayson/yard/blob/main/.hemtt/hooks/post_release/00_split_terrains.rhai) moves them from `.hemttout/release/optionals` to `.hemttout/terrains`, so `hemtt publish` doesn't upload them in the YARD item. `hemtt publish` uploads one item per project, so they are not published to the Workshop by it.
 
 ## 4. GitHub release
