@@ -38,7 +38,7 @@ fn matches_cpp() {
     ))
     .unwrap();
     let landscape =
-        Landscape::parse(&std::fs::read(repo("addons/compat_sog/vn_the_bra.fakewrp")).unwrap())
+        Landscape::parse(&std::fs::read(repo("optionals/terrain_sog/vn_the_bra.fakewrp")).unwrap())
             .unwrap();
     let mut map = Map::from_landscape(&landscape);
     map.climate = 5;

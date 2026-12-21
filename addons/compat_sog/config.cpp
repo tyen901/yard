@@ -17,15 +17,3 @@ class CfgPatches {
 
 #include "CfgEventHandlers.hpp"
 #include "CfgVehicles.hpp"
-
-class CfgAcreWorlds {
-    class cam_lao_nam {
-        wrp = QPATHTOF(cam_lao_nam.fakewrp);
-    };
-    class vn_khe_sanh {
-        wrp = QPATHTOF(vn_khe_sanh.fakewrp);
-    };
-    class vn_the_bra {
-        wrp = QPATHTOF(vn_the_bra.fakewrp);
-    };
-};

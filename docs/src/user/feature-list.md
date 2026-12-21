@@ -60,7 +60,9 @@ ACRE2 has always supported assigning different radios and frequencies to differe
 
 ## Creator DLC Compatibility
 
-YARD carries ACRE2's compatibility components for several Creator DLCs. These include terrain data for signal calculations, because the terrains are published encrypted and can't be read on map load. Compatibility loads automatically with the Creator DLC.
+YARD carries ACRE2's compatibility components for several Creator DLCs. Compatibility loads automatically with the Creator DLC.
+
+The terrain data for signal calculations is a separate download for each Creator DLC (`@yard_terrain_csla`, `@yard_terrain_gm`, `@yard_terrain_sog`, `@yard_terrain_spe`, `@yard_terrain_ws`), because the terrains are published encrypted and can't be read on map load, and the data is large (65 to 160 MB per DLC). Load the one for the DLC terrain you play on, together with `@yard`. Without it, signal on that terrain ignores the terrain.
 
 | Creator DLC | Compatibility |
 | --- | --- |

@@ -71,7 +71,7 @@ g++ -O2 -std=c++17 -w -include "$build/compat.hpp" -I"$build" -I"$build/glm/.." 
     "$build/models/longleyRice.cpp"
 
 mkdir -p "$out"
-"$build/harness" "$root/addons/compat_sog/vn_the_bra.fakewrp" \
+"$build/harness" "$root/optionals/terrain_sog/vn_the_bra.fakewrp" \
     "$root/addons/sys_antenna/binary/Harris_123cm_Whip_gain.aba" \
     "$root/addons/sys_antenna/binary/prc343_gain.aba" \
     "$out/signal.txt"

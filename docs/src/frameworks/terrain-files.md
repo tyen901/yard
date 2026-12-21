@@ -2,7 +2,7 @@
 
 YARD computes radio signal over the terrain. When a mission starts it finds the terrain's `.wrp` file in the game's loaded PBOs and reads its heights. Some terrains can't be read that way, usually because they're published encrypted. For those, YARD needs a `.fakewrp`: a file with just the terrain's heights and peaks, referenced from `CfgAcreWorlds`.
 
-YARD's Creator DLC compatibility addons ship `.fakewrp` files for the Creator DLC terrains.
+YARD ships `.fakewrp` files for the Creator DLC terrains in separate optional mods, one per DLC (`optionals/terrain_*`, released as `@yard_terrain_*`), so `@yard` doesn't carry several hundred MB of terrain that most players don't use.
 
 Without terrain data, signal falls back to the *Arcade* model (no terrain).
 

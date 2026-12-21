@@ -51,11 +51,19 @@ jobs:
       uses: arma-actions/hemtt@v1
     - name: Run HEMTT build
       run: hemtt build
-    - name: Rename build folder
-      run: mv .hemttout/build .hemttout/@yard
+    - name: Split the Creator DLC terrain mods from @yard
+      run: |
+        mv .hemttout/build/optionals .hemttout/terrains
+        mv .hemttout/build .hemttout/@yard
     - name: Upload Artifact
       uses: actions/upload-artifact@v7
       with:
         name: yard.zip
-        path: .hemttout/@*
+        path: .hemttout/@yard
         include-hidden-files: true # Because .hemttout is a hidden directory
+    - name: Upload Terrains Artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: yard_terrains.zip
+        path: .hemttout/terrains
+        include-hidden-files: true

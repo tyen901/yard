@@ -8,6 +8,7 @@ YARD replaces ACRE2: don't load both.
 
 - Download the [latest release](https://github.com/BrettMayson/yard/releases/latest) and extract the `.zip`. It contains the `@yard` folder.
 - Put `@yard` in your Arma 3 folder (replacing any older `@yard`).
+- For Creator DLC terrains, also download the matching `yard_terrain_<dlc>_<version>.zip` from the same release and put its `@yard_terrain_<dlc>` folder next to `@yard` (see [Creator DLC Compatibility](feature-list.md#creator-dlc-compatibility)).
 - Load it with the Arma 3 Launcher (`Mods → ... → Add watched local folder`, or add `@yard` as a local mod), together with [CBA A3](https://steamcommunity.com/sharedfiles/filedetails/?id=450814997). For a shortcut or server, add `@CBA_A3;@yard` to the `-mod` parameter.
 
 A Steam Workshop item is coming.

@@ -6,7 +6,7 @@ class CfgPatches {
         units[] = {};
         weapons[] = {};
         requiredVersion = REQUIRED_VERSION;
-        requiredAddons[] = {"compat_spe","SPEX_TEM_carentan_c","SPEX_TEM_Utah_Beach_c"};
+        requiredAddons[] = {"acre_main", "WW2_SPE_Assets_c_Vehicles_ZZZ_LastLoaded_c"};
         skipWhenMissingDependencies = 1;
         author = ECSTRING(main,Author);
         authors[] = {"Heavy Ordnance Works", "drofseh"};
@@ -16,10 +16,10 @@ class CfgPatches {
 };
 
 class CfgAcreWorlds {
-    class SPEX_Carentan {
-        wrp = QPATHTOEF(compat_spe,compat_spex\SPEX_Carentan.fakewrp);
+    class SPE_mortain {
+        wrp = QPATHTOF(SPE_mortain.fakewrp);
     };
-    class SPEX_Utah_Beach {
-        wrp = QPATHTOEF(compat_spe,compat_spex\SPEX_Utah_Beach.fakewrp);
+    class SPE_normandy {
+        wrp = QPATHTOF(SPE_normandy.fakewrp);
     };
 };

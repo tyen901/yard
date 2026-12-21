@@ -1,10 +1,11 @@
 name: Release
 
 # Builds the whole mod: addons (HEMTT), the extension (yard_x64.dll / yard_x64.so) and
-# wav2b64.exe, then packages @yard.
+# wav2b64.exe, then packages @yard, and each Creator DLC terrain mod (optionals/terrain_*,
+# @yard_terrain_*) as its own zip.
 #
-# - Any run (manual or tag) uploads the packaged mod as a workflow artifact.
-# - A `v*` tag also creates a draft GitHub release with the zip and symbols attached.
+# - Any run (manual or tag) uploads the packaged mods as a workflow artifact.
+# - A `v*` tag also creates a draft GitHub release with the zips and symbols attached.
 #
 # The Steam Workshop is updated with `hemtt publish` from a machine running Steam, not here:
 # see https://brettmayson.github.io/yard/development/releasing.html
@@ -44,6 +45,13 @@ jobs:
         path: .hemttout/@yard
         retention-days: 1
         include-hidden-files: true # Because .hemttout is a hidden directory
+    - name: Upload Terrains Artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: terrains # moved out of the release by .hemtt/hooks/post_release/00_split_terrains.rhai
+        path: .hemttout/terrains
+        retention-days: 1
+        include-hidden-files: true
 
   windows:
     runs-on: windows-latest
@@ -132,6 +140,11 @@ jobs:
         ls -la @yard
         zip -r "yard_${VERSION}.zip" @yard
         (cd symbols && zip -r "../yard_${VERSION}_symbols.zip" .)
+        for mod in artifacts/terrains/@yard_terrain_*; do
+          name=$(basename "$mod")
+          (cd artifacts/terrains && zip -r "../../${name#@}_${VERSION}.zip" "$name")
+        done
+        ls -la *.zip
     - name: Upload Artifact
       uses: actions/upload-artifact@v7
       with:
@@ -139,6 +152,7 @@ jobs:
         path: |
           yard_${{ env.VERSION }}.zip
           yard_${{ env.VERSION }}_symbols.zip
+          yard_terrain_*_${{ env.VERSION }}.zip
     - name: Draft GitHub release
       if: startsWith(github.ref, 'refs/tags/v')
       uses: softprops/action-gh-release@v3
@@ -148,3 +162,4 @@ jobs:
         files: |
           yard_${{ env.VERSION }}.zip
           yard_${{ env.VERSION }}_symbols.zip
+          yard_terrain_*_${{ env.VERSION }}.zip

@@ -40,9 +40,13 @@ The first time, HEMTT asks to create the Workshop item and writes its ID to `met
 
 `tags`, `required_items` and `additional_previews` in `publish.toml` replace what's on the Workshop page on every publish, so change them there, not on the page.
 
+### Creator DLC terrain mods
+
+The terrain data for Creator DLC terrains (`optionals/terrain_*`) is built as separate mods, `@yard_terrain_<dlc>`. The [`post_release` hook](https://github.com/BrettMayson/yard/blob/main/.hemtt/hooks/post_release/00_split_terrains.rhai) moves them from `.hemttout/release/optionals` to `.hemttout/terrains`, so `hemtt publish` doesn't upload them in the YARD item. `hemtt publish` uploads one item per project, so they are not published to the Workshop by it.
+
 ## 4. GitHub release
 
-Publish the draft release the workflow created, with the changelog section as its notes.
+Publish the draft release the workflow created, with the changelog section as its notes. It has `yard_<version>.zip` and one `yard_terrain_<dlc>_<version>.zip` per Creator DLC terrain mod.
 
 > [!NOTE]
 > The DLLs aren't BattlEye-signed or whitelisted yet, so servers running BattlEye block the extension.

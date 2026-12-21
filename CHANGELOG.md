@@ -6,6 +6,14 @@ All notable changes to YARD are documented in this file. The format is based on 
 
 ## [Unreleased]
 
+### Changed
+
+- The Creator DLC terrain data (Global Mobilization, S.O.G. Prairie Fire, Western Sahara, CSLA Iron Curtain, Spearhead 1944) is now a separate download per DLC, `@yard_terrain_<dlc>`: YARD's download is about 72 MB instead of 337 MB. Load the matching one to have terrain in signal calculations on those maps.
+
+### Fixed
+
+- Signal on the Spearhead 1944 expansion terrains (Carentan, Utah Beach) didn't use their terrain data.
+
 ## [3.1.2] - 2026-12-20
 
 ### Fixed
